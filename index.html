@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>BIBEK Love Game</title>
+  <style>
+    body {
+      margin:0;
+      overflow:hidden;
+      background: linear-gradient(#87ceeb, #ffffff);
+      font-family: Arial;
+    }
+
+    #score {
+      position:absolute;
+      top:10px;
+      left:10px;
+      font-size:20px;
+      color:black;
+    }
+
+    canvas {
+      display:block;
+    }
+  </style>
+</head>
+<body>
+
+<div id="score">Score: 0</div>
+<canvas id="game"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// Player
+let player = {
+  x: canvas.width/2 - 25,
+  y: canvas.height - 120,
+  w: 50,
+  h: 80,
+  speed: 8
+};
+
+// Hearts
+let hearts = [];
+let score = 0;
+
+// Controls
+let keys = {};
+document.addEventListener("keydown", e=> keys[e.key]=true);
+document.addEventListener("keyup", e=> keys[e.key]=false);
+
+// Mobile touch
+canvas.addEventListener("touchmove", e=>{
+  let touch = e.touches[0];
+  player.x = touch.clientX - player.w/2;
+});
+
+// Spawn hearts
+function spawnHeart(){
+  hearts.push({
+    x: Math.random()*(canvas.width-60),
+    y: -30,
+    size: 30,
+    speed: 3 + Math.random()*2
+  });
+}
+
+// Draw player (with hands)
+function drawPlayer(){
+  // body
+  ctx.fillStyle = "#0077ff";
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+
+  // head
+  ctx.beginPath();
+  ctx.arc(player.x + 25, player.y - 20, 20, 0, Math.PI*2);
+  ctx.fillStyle = "#ffcc99";
+  ctx.fill();
+
+  // 🔥 hands (love dhorar moto)
+  ctx.strokeStyle = "black";
+  ctx.lineWidth = 3;
+
+  // left hand
+  ctx.beginPath();
+  ctx.moveTo(player.x, player.y + 20);
+  ctx.lineTo(player.x - 20, player.y - 10);
+  ctx.stroke();
+
+  // right hand
+  ctx.beginPath();
+  ctx.moveTo(player.x + player.w, player.y + 20);
+  ctx.lineTo(player.x + player.w + 20, player.y - 10);
+  ctx.stroke();
+
+  // 🔥 NAME CENTERED (fix)
+  ctx.fillStyle = "black";
+  ctx.font = "bold 22px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText("BIBEK", player.x + player.w/2, player.y - 50);
+}
+
+// Heart + text
+function drawHeart(x,y,size){
+  ctx.fillStyle = "red";
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.bezierCurveTo(x, y-10, x-15, y-10, x-15, y);
+  ctx.bezierCurveTo(x-15, y+15, x, y+20, x, y+30);
+  ctx.bezierCurveTo(x, y+20, x+15, y+15, x+15, y);
+  ctx.bezierCurveTo(x+15, y-10, x, y-10, x, y);
+  ctx.fill();
+
+  ctx.fillStyle = "black";
+  ctx.font = "bold 14px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText("I LOVE YOU", x, y + 15);
+}
+
+// Game loop
+function update(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  if(keys["ArrowLeft"]) player.x -= player.speed;
+  if(keys["ArrowRight"]) player.x += player.speed;
+
+  drawPlayer();
+
+  hearts.forEach((h,i)=>{
+    h.y += h.speed;
+    drawHeart(h.x, h.y, h.size);
+
+    if(
+      h.x < player.x + player.w &&
+      h.x + h.size > player.x &&
+      h.y < player.y + player.h &&
+      h.y + h.size > player.y
+    ){
+      score++;
+      document.getElementById("score").innerText = "Score: " + score;
+      hearts.splice(i,1);
+    }
+
+    if(h.y > canvas.height){
+      hearts.splice(i,1);
+    }
+  });
+
+  requestAnimationFrame(update);
+}
+
+setInterval(spawnHeart, 800);
+update();
+</script>
+
+</body>
+</html>
